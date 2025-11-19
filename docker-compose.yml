@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  cyberguard-ml:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      # Mount data and models directories for persistence
+      - ./data:/app/data
+      - ./models:/app/models
+      # Optional: Mount Streamlit config for customization
+      # - ./streamlit_config.toml:/app/streamlit_config.toml
+    environment:
+      # Optional: Set Streamlit environment variables
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_SERVER_ENABLE_CORS=false
+      - STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import streamlit"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
